@@ -53,11 +53,13 @@ class Agent:
         self.max_steps = max_steps
 
     # ---- public -------------------------------------------------------
-    def run(self, task: Task, start_url: str, params: dict) -> RunResult:
+    def run(self, task: Task, start_url: str, params: dict, title: str = "") -> RunResult:
         start = time.time()
         workflow = self.store.get_workflow(task.name)
         result = RunResult(mode="replay" if workflow else "learn")
         self.page.goto(start_url)
+        if title:
+            self._caption(title, pause_ms=1200)
         try:
             if workflow:
                 self._replay(task, workflow, params, result)
@@ -70,6 +72,9 @@ class Agent:
             result.error = f"{type(exc).__name__}: {exc}"
             self.log(f"  x {result.error}")
         result.seconds = time.time() - start
+        self._caption(
+            f"{'Done' if result.ok else 'Failed'}: {len(result.data)} quotes, {self.llm.usage.calls} LLM calls, "
+            f"{result.heals_rule} repaired by rule, {result.heals_llm} by LLM", pause_ms=1500)
         return result
 
     # ---- learning: the LLM picks each step --------------------------------
@@ -104,11 +109,13 @@ class Agent:
     def _replay(self, task, workflow, params, result):
         steps = workflow["steps"]
         for step in steps:
+            caption = f"Replay: {step['intent']}"
             if not self._still_matches(step):
-                self._heal(step, result)
+                how = self._heal(step, result)
+                caption = f"Replay (repaired by {how}): {step['intent']}"
             else:
                 self.log(f"  > replay: {step['intent']}  [{step['selector']}]")
-            data = self._perform(step, params, f"Replay: {step['intent']}")
+            data = self._perform(step, params, caption)
             if step["action"] == "extract":
                 result.data = data
         if result.heals_rule or result.heals_llm:
@@ -127,7 +134,7 @@ class Agent:
     def _heal(self, step, result):
         """Cheapest fix first: attribute matching (free), then one LLM call."""
         old_selector = step["selector"]
-        self._caption(f"Page changed: '{step['intent']}' broke, repairing...")
+        self._caption(f"Page changed: saved selector {old_selector} is gone. Repairing...", pause_ms=1000)
         elements = snapshot.take(self.page)
         el = locators.match_fingerprint(step["fingerprint"], elements)
         how = "rule"
@@ -144,7 +151,8 @@ class Agent:
         else:
             result.heals_llm += 1
         self.log(f"  ~ healed by {how}: {step['intent']}  [{old_selector}] -> [{step['selector']}]")
-        self._caption(f"Repaired by {how}: {step['intent']}")
+        self._caption(f"Repaired by {how}: {step['intent']} -> {step['selector']}", pause_ms=1200)
+        return how
 
     # ---- doing things ---------------------------------------------------
     def _perform(self, step, params, caption):
@@ -169,6 +177,8 @@ class Agent:
             raise ValueError(f"unknown action {step['action']!r}")
         return []
 
-    def _caption(self, msg):
+    def _caption(self, msg, pause_ms=0):
         if self.show:
             self.page.evaluate(OVERLAY_JS, msg)
+            if pause_ms:
+                self.page.wait_for_timeout(pause_ms)

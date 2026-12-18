@@ -42,9 +42,7 @@ def run_story(db_path, headed=False, record_dir=None, log=print):
             page = context.new_page()
             llm = make_llm()
             agent = Agent(page, llm, store, log=log, show=bool(record_dir))
-            result = agent.run(TASK, f"{base}/{site}/login.html", PARAMS)
-            if record_dir:
-                page.wait_for_timeout(800)
+            result = agent.run(TASK, f"{base}/{site}/login.html", PARAMS, title=f"Run {n}: {label}")
             context.close()
             if record_dir:
                 page.video.save_as(Path(record_dir) / f"run-{n}.webm")

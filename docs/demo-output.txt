@@ -1,0 +1,40 @@
+Run 1: learn the task on the original site [v1]
+  + learned: Fill the username field  [input[id="username"]]
+  + learned: Fill the password field  [input[id="password"]]
+  + learned: Click the Login button  [input[id="login-btn"]]
+  + learned: Open the 'inspirational' link  [a:text-is("inspirational")]
+  + learned: Extract the list of items like 'Small steps taken every day add up to a '  [span.text]
+  saved workflow 'quotes-by-tag' v1 (5 steps)
+  result: ok, 4 quotes, 5 LLM calls, est. $0.0056
+
+Run 2: replay on the original site [v1]
+  > replay: Fill the username field  [input[id="username"]]
+  > replay: Fill the password field  [input[id="password"]]
+  > replay: Click the Login button  [input[id="login-btn"]]
+  > replay: Open the 'inspirational' link  [a:text-is("inspirational")]
+  > replay: Extract the list of items like 'Small steps taken every day add up to a '  [span.text]
+  result: ok, 4 quotes, 0 LLM calls, est. $0.0000
+
+Run 3: replay after a redesign (new ids, classes and button) [v2]
+  ~ healed by rule: Fill the username field  [input[id="username"]] -> [input[id="user-field"]]
+  ~ healed by rule: Fill the password field  [input[id="password"]] -> [input[id="pass-field"]]
+  ~ healed by LLM: Click the Login button  [input[id="login-btn"]] -> [button:text-is("Sign in")]
+  > replay: Open the 'inspirational' link  [a:text-is("inspirational")]
+  ~ healed by rule: Extract the list of items like 'Small steps taken every day add up to a '  [span.text] -> [p.quote-body]
+  saved repaired workflow 'quotes-by-tag' v2
+  result: ok, 4 quotes, 1 LLM calls, est. $0.0005
+
+Run 4: replay on the redesign again [v2]
+  > replay: Fill the username field  [input[id="user-field"]]
+  > replay: Fill the password field  [input[id="pass-field"]]
+  > replay: Click the Login button  [button:text-is("Sign in")]
+  > replay: Open the 'inspirational' link  [a:text-is("inspirational")]
+  > replay: Extract the list of items like 'Small steps taken every day add up to a '  [p.quote-body]
+  result: ok, 4 quotes, 0 LLM calls, est. $0.0000
+
+run site  mode    ok  quotes  LLM calls  tokens  est. cost  repairs (rule/LLM)  
+--------------------------------------------------------------------------------
+1   v1    learn   yes 4       5          1443    $0.0056    0/0
+2   v1    replay  yes 4       0          0       $0.0000    0/0
+3   v2    replay  yes 4       1          159     $0.0005    3/1
+4   v2    replay  yes 4       0          0       $0.0000    0/0

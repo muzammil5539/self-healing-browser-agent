@@ -1,0 +1,32 @@
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-and-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Tests
+        run: pytest -q
+      - name: Demo story, recorded
+        run: |
+          mkdir -p out
+          python -m agent demo --fresh --record out/videos 2>&1 | tee out/demo-output.txt
+      - name: Turn the learn run and the repair run into a GIF
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          ffmpeg -loglevel error -y -i out/videos/run-1.webm -i out/videos/run-3.webm \
+            -filter_complex "[0:v][1:v]concat=n=2:v=1[v];[v]fps=8,scale=760:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" \
+            out/demo.gif
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo
+          path: out/

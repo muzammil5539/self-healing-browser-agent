@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Quotes</title><link rel="stylesheet" href="../style.css"></head>
+<body class="v1"><main>
+  <h1>Quotes to Read</h1>
+  <div class="tags-box"><h2>Top tags</h2><div id="tags"></div></div>
+  <div id="quotes"></div>
+</main>
+<script src="../data.js"></script>
+<script>
+  if (requireLogin()) {
+    render("tags", allTags(), (t) => `<a class="tag" href="tag.html?tag=${t}">${t}</a>`);
+    render("quotes", QUOTES, (q) => `<div class="quote"><span class="text">${q.text}</span> <small class="author">${q.author}</small></div>`);
+  }
+</script>
+</body></html>

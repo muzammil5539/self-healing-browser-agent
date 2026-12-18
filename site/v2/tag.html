@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>QuoteHub - tag</title><link rel="stylesheet" href="../style.css"></head>
+<body class="v2"><header class="topbar">QuoteHub</header><main>
+  <h2>#<span id="current-tag"></span></h2>
+  <section id="feed"></section>
+  <a class="chip" href="quotes.html">All quotes</a>
+</main>
+<script src="../data.js"></script>
+<script>
+  if (requireLogin()) {
+    const tag = tagParam();
+    document.getElementById("current-tag").textContent = tag;
+    render("feed", QUOTES.filter((q) => q.tags.includes(tag)),
+      (q) => `<article class="quote-card"><p class="quote-body">${q.text}</p><footer class="by">- ${q.author}</footer></article>`);
+  }
+</script>
+</body></html>

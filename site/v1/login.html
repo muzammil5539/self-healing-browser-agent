@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Quotes - Login</title><link rel="stylesheet" href="../style.css"></head>
+<body class="v1"><main>
+  <h1>Quotes to Read</h1>
+  <form id="login-form">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" placeholder="Username">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" placeholder="Password">
+    <input id="login-btn" type="submit" value="Login">
+    <p id="error" class="error"></p>
+  </form>
+</main>
+<script src="../data.js"></script>
+<script>login("login-form", "username", "password", "error");</script>
+</body></html>

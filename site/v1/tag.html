@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Quotes by tag</title><link rel="stylesheet" href="../style.css"></head>
+<body class="v1"><main>
+  <h1>Quotes tagged <span id="tag-name"></span></h1>
+  <div id="quotes"></div>
+  <p><a href="quotes.html">Back to all quotes</a></p>
+</main>
+<script src="../data.js"></script>
+<script>
+  if (requireLogin()) {
+    const tag = tagParam();
+    document.getElementById("tag-name").textContent = tag;
+    render("quotes", QUOTES.filter((q) => q.tags.includes(tag)),
+      (q) => `<div class="quote"><span class="text">${q.text}</span> <small class="author">${q.author}</small></div>`);
+  }
+</script>
+</body></html>

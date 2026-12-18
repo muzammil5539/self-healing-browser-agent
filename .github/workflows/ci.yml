@@ -15,7 +15,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m playwright install --with-deps chromium
       - name: Tests
-        run: pytest -q
+        run: python -m pytest -q
       - name: Demo story, recorded
         run: |
           mkdir -p out
